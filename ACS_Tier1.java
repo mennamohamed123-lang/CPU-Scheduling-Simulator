@@ -8,12 +8,14 @@ import java.util.Queue;
 public class ACS_Tier1 {
 
     Queue<Process> tier1 = new LinkedList<>();
+
     ArrayList<Process> tier2 = new ArrayList<>();
 
     int quantum;
     int currentTime = 0;
     int contextSwitch;
 
+    // تخزين آخر عملية تم تنفيذها لمعرفة هل نحتاج إلى Context Switching
     Process lastProcess = null;
 
     Process[] processes;
@@ -35,8 +37,8 @@ public class ACS_Tier1 {
 
         processes = input.clone();
 
-        Arrays.sort(processes,
-                Comparator.comparingInt((Process p) -> p.arrivalTime));
+        // ترتيب العمليات حسب زمن الوصول لضمان إدخالها بالترتيب الصحيح
+        Arrays.sort(processes, Comparator.comparingInt((Process p) -> p.arrivalTime));
 
         added = new boolean[processes.length];
 
@@ -55,6 +57,7 @@ public class ACS_Tier1 {
         }
     }
 
+    //بدخل ال process لو وقتها جه ومدخلتش قبل كده
     public void addArrivedProcesses() {
 
         for (int i = 0; i < processes.length; i++) {
@@ -62,6 +65,7 @@ public class ACS_Tier1 {
             if (!added[i] && processes[i].arrivalTime <= currentTime) {
 
                 tier1.add(processes[i]);
+
                 added[i] = true;
             }
         }
@@ -86,7 +90,6 @@ public class ACS_Tier1 {
         }
 
         System.out.println();
-
         System.out.print("Tier 2: ");
 
         if (tier2.isEmpty()) {
@@ -118,12 +121,15 @@ public class ACS_Tier1 {
         System.out.print(sb);
     }
 
+    // تنفيذ العملية الحالية لمدة لا تتجاوز الـ Quantum
     public void executeOneTurn(Process current) {
 
         int executionTime = 0;
 
+        // تستمر العملية في التنفيذ حتى انتهاء الـ Quantum أو انتهاء العملية
         while (executionTime < quantum && current.remainingTime > 0) {
 
+            // تسجيل أول زمن بدأت فيه العملية التنفيذ
             if (current.firstStartTime == -1) {
                 current.firstStartTime = currentTime;
             }
@@ -133,17 +139,18 @@ public class ACS_Tier1 {
             currentTime++;
             executionTime++;
 
+            // إدخال العمليات التي وصلت أثناء تنفيذ العملية الحالية
             addArrivedProcesses();
 
             printStatus(current);
         }
-
+        //بشوف العملية خلصت ولا لا ولوخلصت اسجل خلصت امته
         if (current.remainingTime == 0) {
 
             current.finishTime = currentTime;
-
+        //لو مخلصتش ادخلها tier2
         } else {
-
+    
             tier2.add(current);
 
             System.out.println("\nP" + current.id + " moved to Tier 2");
@@ -151,10 +158,12 @@ public class ACS_Tier1 {
             printStatus(null);
         }
     }
-
+    // بشوف كل العمليات وصلت ولا لا
     public boolean hasNotAddedProcesses() {
 
         for (boolean a : added) {
+
+            // لو في عمليه موصلتش برجع true
             if (!a) {
                 return true;
             }
@@ -163,20 +172,23 @@ public class ACS_Tier1 {
         return false;
     }
 
+    // تحديد أقرب زمن وصول لعملية لسه مدخلتش
     public int getNextArrivalTime() {
 
+        // استخدام قيمة كبيرة كبداية حتى يتم استبدالها بأقرب زمن وصول
         int nextTime = Integer.MAX_VALUE;
 
         for (int i = 0; i < processes.length; i++) {
 
+            // البحث عن أصغر زمن وصول للعمليات التي لم يتم إدخالها
             if (!added[i] && processes[i].arrivalTime < nextTime) {
                 nextTime = processes[i].arrivalTime;
             }
         }
-
         return nextTime;
     }
 
+    // تنفيذ فترة الـ Context Switching وتحديث الزمن خلالها
     public void performContextSwitch() {
 
         if (contextSwitch <= 0) {
@@ -192,10 +204,11 @@ public class ACS_Tier1 {
         printStatus(null);
     }
 
+    // التحقق مما إذا كانت جميع العمليات قد انتهت
     public boolean allProcessesFinished() {
 
         for (Process p : processes) {
-
+            //لو لقيت وقت متبقي يبقى لسه مخلصناش
             if (p.remainingTime > 0) {
                 return false;
             }
@@ -214,6 +227,7 @@ public class ACS_Tier1 {
 
         Process current = tier1.poll();
 
+        // تنفيذ Context Switching عند الانتقال إلى عملية مختلفة
         if (lastProcess != null && lastProcess != current) {
             performContextSwitch();
         }
@@ -230,12 +244,16 @@ public class ACS_Tier1 {
         init(input);
 
         addArrivedProcesses();
+
         printStatus(null);
 
+        // الاستمرار طالما توجد عمليات في Tier 1 أو عمليات لم تصل بعد
         while (!tier1.isEmpty() || hasNotAddedProcesses()) {
 
+            // التعامل مع حالة عدم وجود عمليات جاهزة للتنفيذ
             if (tier1.isEmpty()) {
 
+                // الانتقال إلى زمن وصول أقرب عملية بدلاً من زيادة الزمن وحدة بوحدة
                 currentTime = Math.max(
                         currentTime, getNextArrivalTime());
 
@@ -263,6 +281,8 @@ public class ACS_Tier1 {
             p.responseTime = p.firstStartTime - p.arrivalTime;
         }
     }
+
+
     public ArrayList<Process> getTier2() {
 
         return tier2;
