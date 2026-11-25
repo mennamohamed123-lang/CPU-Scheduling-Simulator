@@ -1,4 +1,3 @@
-
 public class Process {
 
     int id;
@@ -9,6 +8,8 @@ public class Process {
 
     int priority;
     int effectivePriority;
+
+    int tier2EntryTime = -1;   // time at which the process was demoted to Tier 2
 
     int firstStartTime = -1;
     int finishTime = -1;

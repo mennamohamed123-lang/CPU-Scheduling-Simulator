@@ -22,8 +22,13 @@ public class Tier2Priority {
         this.lastProcess = null;
 
         for (Process p : processes) {
-            waitStartTime.put(p, startTime);
+            waitStartTime.put(p, p.tier2EntryTime >= 0 ? p.tier2EntryTime : startTime);
         }
+    }
+
+    // Tells Tier 2 which process was last on the CPU (from Tier 1) so the first context switch is counted
+    public void setLastProcess(Process p) {
+        this.lastProcess = p;
     }
 
     public void markEnteredTier2(Process p, int time) {

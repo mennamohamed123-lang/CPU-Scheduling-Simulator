@@ -7,7 +7,7 @@ public class Tier2PriorityTest {
         System.out.println(name);
         System.out.println("____________________________");
 
-       // Tier 1:
+        // Tier 1:
         ACS_Tier1 tier1 = new ACS_Tier1(quantum, contextSwitch);
         tier1.run(processes);
 
@@ -20,6 +20,8 @@ public class Tier2PriorityTest {
         if (!tier2Processes.isEmpty()) {
             Tier2Priority tier2 = new Tier2Priority(
                     tier2Processes, tier1.currentTime, contextSwitch, 4);
+
+            tier2.setLastProcess(tier1.lastProcess);
 
             tier2.run();
         }
