@@ -7,6 +7,9 @@ public class Process {
     int priority;
     int effectivePriority;
 
+    int tier2EntryTime = -1;
+
+
     int firstStartTime = -1;
     int finishTime = -1;
 
